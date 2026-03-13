@@ -5,16 +5,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>UBGames.88</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg-color: #050505;
             --text-color: #ffffff;
-            --sidebar-width: 280px;
-            --accent-ia: #00f2ff;
             --card-bg: rgba(20, 20, 20, 0.8);
             --sidebar-bg: rgba(10, 10, 10, 0.95);
-            --modal-bg: #0a0a0a;
+            --accent-ia: #00f2ff;
             --transition-speed: 0.5s;
         }
 
@@ -23,7 +21,6 @@
             --text-color: #1a1a1a;
             --card-bg: rgba(255, 255, 255, 0.8);
             --sidebar-bg: rgba(240, 240, 240, 0.95);
-            --modal-bg: #ffffff;
             --accent-ia: #007bff;
         }
 
@@ -36,158 +33,139 @@
             transition: background-color var(--transition-speed), color var(--transition-speed);
         }
 
-        /* PANTALLA DE BLOQUEO */
+        /* BOTONES SALIR */
+        .exit-btn {
+            position: fixed; left: 50%; transform: translateX(-50%);
+            background: rgba(255, 77, 77, 0.1); border: 1.5px solid #ff4d4d;
+            color: #ff4d4d; font-family: 'Nunito', sans-serif; font-size: 0.7rem;
+            padding: 5px 12px; border-radius: 20px; cursor: pointer; z-index: 100;
+            transition: 0.3s; text-transform: uppercase; letter-spacing: 1px;
+            font-weight: 900;
+        }
+        .exit-btn:hover { background: #ff4d4d; color: white; transform: translateX(-50%) scale(1.1); }
+        #castor-exit { bottom: 15px; }
+        #tiempo-exit { bottom: 25px; }
+
+        /* PANTALLA BLOQUEO */
         #lock-screen {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: var(--bg-color); z-index: 9999;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
-            transition: opacity 0.5s ease, visibility 0.5s;
         }
-        #lock-screen.hidden { opacity: 0; visibility: hidden; }
+        #lock-screen.hidden { display: none; }
         #lock-input {
             background: transparent; border: none; border-bottom: 2px solid var(--text-color);
             color: var(--text-color); font-family: 'Montserrat'; font-size: 2rem;
             text-align: center; outline: none; padding: 10px; width: 300px;
             letter-spacing: 5px; text-transform: lowercase;
         }
-        #lock-screen p { font-weight: 700; letter-spacing: 2px; opacity: 0.5; margin-bottom: 20px; }
 
         /* CONTENIDO PRINCIPAL */
-        #main-content { opacity: 0; transition: opacity 1s ease; height: 100%; width: 100%; display: none; }
+        #main-content { opacity: 0; transition: opacity 0.5s; height: 100%; width: 100%; display: none; }
         #main-content.visible { opacity: 1; display: block; }
+        #particleCanvas, #particleCanvasCd { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; pointer-events: none; }
 
-        #particleCanvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; display: block; pointer-events: none; }
-
-        .menu-btn {
-            position: fixed; top: 25px; left: 25px;
-            width: 35px; height: 26px; z-index: 1001;
-            cursor: pointer; display: flex; flex-direction: column; justify-content: space-between;
-        }
+        .menu-btn { position: fixed; top: 25px; left: 25px; width: 35px; height: 26px; z-index: 1001; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; }
         .menu-btn .bar { width: 100%; height: 4px; background-color: var(--text-color); transition: 0.4s; border-radius: 2px; }
-        .menu-btn.open .bar:nth-child(1) { transform: translateY(11px) rotate(45deg); background-color: #ff4d4d; }
-        .menu-btn.open .bar:nth-child(2) { opacity: 0; }
-        .menu-btn.open .bar:nth-child(3) { transform: translateY(-11px) rotate(-45deg); background-color: #ff4d4d; }
+        
+        .sidebar { position: fixed; top: 0; left: -280px; width: 280px; height: 100%; background: var(--sidebar-bg); backdrop-filter: blur(20px); z-index: 1000; transition: 0.4s; padding-top: 100px; border-right: 1px solid rgba(128,128,128,0.2); }
+        .sidebar.active { left: 0; }
+        .sidebar-item { padding: 20px 40px; font-weight: 700; cursor: pointer; opacity: 0.6; text-transform: uppercase; }
+        .sidebar-item.active { opacity: 1; background: rgba(128,128,128,0.1); }
 
-        .sidebar {
-            position: fixed; top: 0; left: calc(-1 * var(--sidebar-width));
-            width: var(--sidebar-width); height: 100%;
-            background: var(--sidebar-bg); backdrop-filter: blur(20px);
-            z-index: 1000; transition: transform 0.5s cubic-bezier(0.77, 0, 0.175, 1), background-color var(--transition-speed);
-            padding-top: 100px; border-right: 1px solid rgba(128,128,128,0.2);
-        }
-        .sidebar.active { transform: translateX(var(--sidebar-width)); }
-        .sidebar-item {
-            padding: 20px 40px; font-size: 1.1rem; font-weight: 700;
-            cursor: pointer; transition: 0.3s; color: var(--text-color); opacity: 0.6;
-            text-transform: uppercase;
-        }
-        .sidebar-item:hover, .sidebar-item.active { opacity: 1; background: rgba(128,128,128,0.1); }
+        .top-right-controls { position: fixed; top: 20px; right: 25px; display: flex; flex-direction: column; align-items: flex-end; z-index: 100; }
+        #clock { font-weight: 900; font-size: 1.8rem; }
 
-        .top-right-controls {
-            position: fixed; top: 20px; right: 25px;
-            display: flex; flex-direction: column; align-items: flex-end; z-index: 100;
-        }
-        #clock { font-weight: 900; font-size: 1.8rem; margin-bottom: 5px; }
-        .theme-toggle {
-            background: none; border: 1px solid var(--text-color); color: var(--text-color);
-            padding: 5px 12px; cursor: pointer; font-family: 'Montserrat';
-            font-weight: 700; border-radius: 20px; font-size: 0.7rem;
-            transition: all 0.3s ease; text-transform: uppercase;
-        }
-        .theme-toggle:hover { background: var(--text-color); color: var(--bg-color); }
-
-        .section { display: none; position: relative; z-index: 50; flex-direction: column; align-items: center; justify-content: flex-start; height: 100vh; overflow-y: auto; padding-top: 80px; scrollbar-width: none; }
-        .section::-webkit-scrollbar { display: none; }
+        .section { display: none; position: relative; z-index: 50; flex-direction: column; align-items: center; height: 100vh; overflow-y: auto; padding-top: 60px; scrollbar-width: none; }
         .section.active { display: flex; }
+        .main-title { font-size: 3.5rem; font-weight: 900; text-transform: uppercase; margin-bottom: 30px; text-align: center;}
+
+        /* GRID JUEGOS */
+        .games-grid { display: grid; grid-template-columns: repeat(3, 230px); gap: 15px; padding-bottom: 110px; }
+        .game-card { background: var(--card-bg); border: 1px solid rgba(128, 128, 128, 0.2); padding: 22px 10px; border-radius: 10px; text-align: center; cursor: pointer; transition: 0.2s; }
+        .game-card:hover { border-color: var(--text-color); transform: translateY(-4px); }
+        .game-card h3 { margin: 0; font-size: 0.8rem; text-transform: uppercase; }
+
+        /* VENTANA FLOTANTE DEL JUEGO */
+        #game-window {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.9);
+            width: 90%; height: 85%; background: #000; border-radius: 15px;
+            box-shadow: 0 0 50px rgba(0,0,0,0.8); z-index: 5000;
+            display: none; flex-direction: column; opacity: 0; transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(255,255,255,0.1); overflow: hidden;
+        }
+        #game-window.active { display: flex; opacity: 1; transform: translate(-50%, -50%) scale(1); }
         
-        .main-title { font-size: 4rem; font-weight: 900; text-transform: uppercase; margin-bottom: 10px; pointer-events: auto; text-align: center;}
+        .game-header { width: 100%; height: 50px; background: #111; display: flex; justify-content: space-between; align-items: center; padding: 0 20px; box-sizing: border-box; border-bottom: 1px solid rgba(255,255,255,0.05); }
         
-        /* ESTILO PARA EL SUBTÍTULO DE CUMPLEAÑOS */
-        .birthday-subtitle { 
-            font-size: 1.5rem; 
-            font-weight: 700; 
-            text-transform: uppercase; 
-            margin-top: -10px; 
-            margin-bottom: 40px; 
-            opacity: 0.8; 
-            letter-spacing: 4px; 
-            text-align: center;
+        /* Botón Pantalla Completa Simple */
+        .fullscreen-btn {
+            background: transparent; border: 1.5px solid rgba(255,255,255,0.3);
+            color: rgba(255,255,255,0.8); font-family: 'Nunito', sans-serif;
+            font-weight: 700; font-size: 0.75rem; padding: 6px 14px;
+            border-radius: 20px; cursor: pointer; text-transform: uppercase;
+            letter-spacing: 0.5px; transition: 0.2s ease; outline: none;
         }
+        .fullscreen-btn:hover { border-color: white; color: white; }
 
-        .games-grid { 
-             display: grid; 
-             grid-template-columns: repeat(3, 250px); 
-             gap: 20px; 
-             pointer-events: auto; 
-             padding: 20px 20px 100px 20px;
-        }
+        /* Botón Cerrar Simple */
+        .close-x { color: #ff4d4d; font-size: 1.8rem; font-weight: 900; cursor: pointer; transition: 0.2s ease; border: none; background: none; outline: none; padding: 0; line-height: 1; }
+        .close-x:hover { color: #ff6e6e; }
+        
+        #game-iframe { width: 100%; height: calc(100% - 50px); border: none; background: #000; }
 
-        @media (max-width: 850px) {
-            .games-grid { grid-template-columns: repeat(2, 1fr); }
-            .main-title { font-size: 3rem; }
-            .birthday-subtitle { font-size: 1.2rem; }
-        }
-        @media (max-width: 550px) {
-            .games-grid { grid-template-columns: 1fr; }
-        }
+        /* PANTALLA CUENTA ATRÁS */
+        #countdown-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-color); z-index: 9998; display: none; flex-direction: column; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.5s; }
+        #countdown-screen.visible { opacity: 1; display: flex; }
+        #cd-title-input { background: transparent; border: none; color: var(--text-color); font-family: 'Montserrat'; font-size: 3rem; font-weight: 900; text-align: center; outline: none; text-transform: uppercase; width: 90%; margin-bottom: 10px; }
+        #cd-date-input { background: rgba(128,128,128,0.1); border: 1px solid rgba(128,128,128,0.3); color: var(--text-color); font-family: 'Montserrat'; font-weight: bold; border-radius: 8px; padding: 8px 15px; margin-bottom: 40px; outline: none; }
+        
+        .cd-carousel { position: relative; width: 320px; height: 320px; perspective: 1200px; display: flex; justify-content: center; align-items: center; }
+        .post-it { width: 280px; height: 280px; background: #929292; border-radius: 25px; box-shadow: 10px 15px 35px rgba(0,0,0,0.6); display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: 'Nunito', sans-serif; color: white; position: absolute; transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s; }
+        .cd-number { font-size: 7rem; font-weight: 900; line-height: 1; margin-bottom: -10px; }
+        .cd-text { font-size: 1.8rem; font-weight: 800; letter-spacing: 3px; }
+        
+        .cd-controls { margin-top: 50px; display: flex; gap: 60px; z-index: 10; }
+        .cd-controls button { background: none; border: none; color: var(--text-color); font-size: 4rem; cursor: pointer; transition: 0.2s; outline: none;}
 
-        .game-card { background: var(--card-bg); border: 1px solid rgba(128, 128, 128, 0.2); padding: 30px 15px; border-radius: 12px; text-align: center; cursor: pointer; transition: 0.3s; }
-        .game-card:hover { border-color: var(--text-color); transform: translateY(-5px); }
-        .game-card h3 { margin: 0; font-size: 0.9rem; text-transform: uppercase; }
+        .center-active { transform: translateX(0) scale(1); opacity: 1; }
+        .slide-out-left { transform: translateX(-150%) rotate(-10deg); opacity: 0; }
+        .slide-out-right { transform: translateX(150%) rotate(10deg); opacity: 0; }
+        .prepare-left { transform: translateX(-150%); opacity: 0; transition: none; }
+        .prepare-right { transform: translateX(150%); opacity: 0; transition: none; }
 
-        #ia-chat { width: 90%; max-width: 600px; height: 60vh; background: var(--card-bg); border-radius: 15px; border: 1px solid rgba(128,128,128,0.3); display: flex; flex-direction: column; pointer-events: auto; margin-bottom: 50px;}
-        #chat-output { flex-grow: 1; padding: 20px; overflow-y: auto; font-size: 0.95rem; }
-        .chat-input-area { display: flex; border-top: 1px solid rgba(128,128,128,0.3); padding: 15px; }
-        #user-input { flex-grow: 1; background: transparent; border: none; color: var(--text-color); font-family: 'Montserrat'; outline: none; }
-        #send-btn { background: var(--text-color); color: var(--bg-color); border: none; padding: 8px 20px; border-radius: 5px; cursor: pointer; font-weight: 700; }
-
-        .modal-overlay { 
-             position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
-             background: rgba(0,0,0,0.8); backdrop-filter: blur(5px);
-            display: none; justify-content: center; align-items: center; z-index: 2000;
-            opacity: 0; transition: opacity 0.3s ease;
-        }
-        .modal-content { 
-            width: 85%; height: 85%; background: var(--modal-bg); 
-            border: 1px solid rgba(128,128,128,0.2); border-radius: 15px;
-            display: flex; flex-direction: column; overflow: hidden;
-            transform: scale(0.9); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-        .modal-overlay.active { display: flex; opacity: 1; }
-        .modal-overlay.active .modal-content { transform: scale(1); }
-        .modal-bar { display: flex; justify-content: space-between; padding: 12px 20px; background: rgba(0,0,0,0.05); align-items: center; border-bottom: 1px solid rgba(128,128,128,0.1); }
-        .close-x { color: #ff4d4d; font-size: 24px; cursor: pointer; border: none; background: none; font-weight: bold; }
-        iframe { flex-grow: 1; border: none; background: #000; }
+        @media (max-width: 850px) { .games-grid { grid-template-columns: repeat(2, 1fr); } }
     </style>
 </head>
 <body>
 
     <div id="lock-screen">
-        <p>INTRODUCE EL CÓDIGO</p>
+        <p style="font-weight: 700; letter-spacing: 2px; opacity: 0.5; margin-bottom: 20px;">INTRODUCE EL CÓDIGO</p>
         <input type="password" id="lock-input" placeholder="••••••" autofocus>
+    </div>
+
+    <div id="game-window">
+        <div class="game-header">
+            <button class="fullscreen-btn" onclick="toggleFullscreen()">Pantalla completa</button>
+            <button class="close-x" onclick="closeGame()">✕</button>
+        </div>
+        <iframe id="game-iframe" src=""></iframe>
     </div>
 
     <div id="main-content">
         <canvas id="particleCanvas"></canvas>
-        
-        <div class="menu-btn" id="menuBtn" onclick="toggleSidebar()">
-            <div class="bar"></div><div class="bar"></div><div class="bar"></div>
-        </div>
-
+        <button class="exit-btn" id="castor-exit" onclick="logout()">Salir</button>
+        <div class="menu-btn" onclick="toggleSidebar()"><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>
         <div class="sidebar" id="sidebar">
             <div class="sidebar-item active" onclick="showSection('games')">Juegos</div>
             <div class="sidebar-item" onclick="showSection('ia')">IA Gemini</div>
         </div>
-
         <div class="top-right-controls">
             <div id="clock">00:00:00</div>
-            <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn">Modo Claro</button>
+            <button class="theme-toggle" onclick="toggleTheme()" style="background:none; border:1px solid var(--text-color); color:var(--text-color); padding:5px 12px; cursor:pointer; border-radius:20px; font-size:0.7rem; margin-top:5px;">MODO CLARO</button>
         </div>
-
         <section id="games-section" class="section active">
             <h1 class="main-title">UBGames.88</h1>
-            <h2 class="birthday-subtitle">Feliz Cumple Valeria</h2>
-            
             <div class="games-grid">
                 <div class="game-card" onclick="openGame('https://geometrylitepc.io/')"><h3>Geometry Dash</h3></div>
                 <div class="game-card" onclick="openGame('https://survival-race.io/')"><h3>Survival Race</h3></div>
@@ -199,151 +177,177 @@
                 <div class="game-card" onclick="openGame('https://pizza-edition-unblocked.github.io/all-games.html')"><h3>Pizza Edition</h3></div>
                 <div class="game-card" onclick="openGame('https://23azo.com/')"><h3>23Azo</h3></div>
                 <div class="game-card" onclick="openGame('https://23-azo.github.io/')"><h3>23-Azo GitHub</h3></div>
-                <div class="game-card" onclick="openGame('https://core-ball.gitlab.io/')"><h3>Core Ball</h3></div>
+                <div class="game-card" onclick="openGame('https://startgamer.net/game/31434')"><h3>My perfect hotel</h3></div>
                 <div class="game-card" onclick="openGame('https://1v1-lolunblocked.gitlab.io/')"><h3>1v1.LOL</h3></div>
             </div>
         </section>
+    </div>
 
-        <section id="ia-section" class="section">
-            <h1 class="main-title" style="font-size: 3rem;">Gemini IA</h1>
-            <div id="ia-chat">
-                <div id="chat-output">Escribe algo para empezar...</div>
-                <div class="chat-input-area">
-                    <input type="text" id="user-input" placeholder="Pregunta algo...">
-                    <button id="send-btn" onclick="askGemini()">ENVIAR</button>
-                </div>
+    <div id="countdown-screen">
+        <canvas id="particleCanvasCd"></canvas>
+        <button class="exit-btn" id="tiempo-exit" onclick="logout()">Salir</button>
+        <input type="text" id="cd-title-input" onchange="updateTitle(this.value)">
+        <input type="date" id="cd-date-input" onchange="updateDate(this.value)">
+        <div class="cd-carousel">
+            <div class="post-it center-active" id="post-it">
+                <div id="cd-days" class="cd-number">0</div>
+                <div class="cd-text">DÍAS</div>
             </div>
-        </section>
-
-        <div id="gameModal" class="modal-overlay" onclick="if(event.target === this) closeGame()">
-            <div class="modal-content">
-                <div class="modal-bar">
-                    <button style="color:var(--text-color); background:none; border:1px solid rgba(128,128,128,0.5); padding:5px 12px; cursor:pointer; border-radius:4px;" onclick="toggleFS()">PANTALLA COMPLETA</button>
-                    <button class="close-x" onclick="closeGame()">&times;</button>
-                </div>
-                <iframe id="gameFrame" src=""></iframe>
-            </div>
+        </div>
+        <div class="cd-controls">
+            <button onclick="prevCountdown()">&#10094;</button>
+            <button onclick="nextCountdown()">&#10095;</button>
         </div>
     </div>
 
     <script>
-        // CONTRASEÑA
         const lockInput = document.getElementById('lock-input');
         const lockScreen = document.getElementById('lock-screen');
         const mainContent = document.getElementById('main-content');
+        const cdScreen = document.getElementById('countdown-screen');
+        const gameWindow = document.getElementById('game-window');
+        const gameIframe = document.getElementById('game-iframe');
+        const castorExit = document.getElementById('castor-exit');
+
+        const defaultDates = [
+            { name: "Verano", date: "2026-06-21" },
+            { name: "Halloween", date: "2026-10-31" },
+            { name: "Navidad", date: "2026-12-25" }
+        ];
+        let countdowns = JSON.parse(localStorage.getItem('valeria_dates')) || defaultDates;
+        let cdIndex = 0;
+        let isAnimating = false;
+
+        function saveToLocal() { localStorage.setItem('valeria_dates', JSON.stringify(countdowns)); }
 
         lockInput.addEventListener('input', (e) => {
-            if (e.target.value.toLowerCase() === 'castor') {
+            const val = e.target.value.toLowerCase();
+            if (val === 'castor') {
                 lockScreen.classList.add('hidden');
                 mainContent.style.display = 'block';
-                setTimeout(() => { 
-                     mainContent.classList.add('visible');
-                    lockScreen.style.display = 'none'; 
-                 }, 500);
+                setTimeout(() => { mainContent.classList.add('visible'); initCanvas('particleCanvas'); }, 10);
+            } else if (val === 'tiempo') {
+                lockScreen.classList.add('hidden');
+                cdScreen.style.display = 'flex';
+                setTimeout(() => { cdScreen.classList.add('visible'); updatePostItContent(); initCanvas('particleCanvasCd'); }, 10);
             }
         });
 
-        const API_KEY = "AIzaSyCeSAza9EzpyakNSRMeXvMN47XeXFcVNNk"; 
+        function logout() {
+            mainContent.classList.remove('visible');
+            cdScreen.classList.remove('visible');
+            if (document.fullscreenElement) document.exitFullscreen();
+            setTimeout(() => {
+                mainContent.style.display = 'none';
+                cdScreen.style.display = 'none';
+                lockScreen.classList.remove('hidden');
+                lockInput.value = '';
+                lockInput.focus();
+            }, 500);
+        }
 
-        function toggleSidebar() {
-            document.getElementById('menuBtn').classList.toggle('open');
-            document.getElementById('sidebar').classList.toggle('active');
-        }
-        function showSection(id) {
-            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-            document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
-            document.getElementById(id + '-section').classList.add('active');
-            toggleSidebar();
+        function openGame(url) {
+            gameIframe.src = url;
+            gameWindow.style.display = 'flex';
+            castorExit.style.display = 'none';
+            setTimeout(() => gameWindow.classList.add('active'), 10);
         }
 
-        function updateClock() {
-            const options = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
-            document.getElementById('clock').textContent = new Intl.DateTimeFormat('es-ES', options).format(new Date());
+        function closeGame() {
+            gameWindow.classList.remove('active');
+            if (document.fullscreenElement) document.exitFullscreen();
+            castorExit.style.display = 'block';
+            setTimeout(() => {
+                gameWindow.style.display = 'none';
+                gameIframe.src = '';
+            }, 300);
         }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                gameIframe.requestFullscreen().catch(err => {
+                    gameWindow.requestFullscreen();
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            const btn = document.querySelector('.fullscreen-btn');
+            if (document.fullscreenElement) {
+                btn.textContent = "Salir pantalla completa";
+            } else {
+                btn.textContent = "Pantalla completa";
+            }
+        });
+
+        function updatePostItContent() {
+            const item = countdowns[cdIndex];
+            document.getElementById('cd-title-input').value = item.name;
+            document.getElementById('cd-date-input').value = item.date;
+            const diff = new Date(item.date) - new Date();
+            document.getElementById('cd-days').textContent = Math.max(0, Math.ceil(diff / (1000*60*60*24)));
+        }
+
+        function nextCountdown() {
+            if(isAnimating) return; isAnimating = true;
+            const p = document.getElementById('post-it');
+            p.className = 'post-it slide-out-left';
+            setTimeout(() => {
+                cdIndex = (cdIndex + 1) % countdowns.length;
+                updatePostItContent();
+                p.style.transition = 'none';
+                p.className = 'post-it prepare-right';
+                void p.offsetWidth;
+                p.style.transition = '';
+                p.className = 'post-it center-active';
+                isAnimating = false;
+            }, 250);
+        }
+
+        function prevCountdown() {
+            if(isAnimating) return; isAnimating = true;
+            const p = document.getElementById('post-it');
+            p.className = 'post-it slide-out-right';
+            setTimeout(() => {
+                cdIndex = (cdIndex - 1 + countdowns.length) % countdowns.length;
+                updatePostItContent();
+                p.style.transition = 'none';
+                p.className = 'post-it prepare-left';
+                void p.offsetWidth;
+                p.style.transition = '';
+                p.className = 'post-it center-active';
+                isAnimating = false;
+            }, 250);
+        }
+
+        function updateTitle(v) { countdowns[cdIndex].name = v; saveToLocal(); }
+        function updateDate(v) { countdowns[cdIndex].date = v; updatePostItContent(); saveToLocal(); }
+
+        function updateClock() { document.getElementById('clock').textContent = new Date().toLocaleTimeString('es-ES', {hour12:false}); }
         setInterval(updateClock, 1000); updateClock();
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('active'); }
+        function showSection(id) { document.querySelectorAll('.section').forEach(s => s.classList.remove('active')); document.getElementById(id+'-section').classList.add('active'); toggleSidebar(); }
+        function toggleTheme() { document.body.classList.toggle('light-mode'); }
 
-        function toggleTheme() {
-            const body = document.body;
-            const btn = document.getElementById('themeBtn');
-            body.classList.toggle('light-mode');
-            btn.textContent = body.classList.contains('light-mode') ? "Modo Oscuro" : "Modo Claro";
-        }
-
-        const canvas = document.getElementById('particleCanvas');
-        const ctx = canvas.getContext('2d');
         let particles = [];
-        function initCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-        window.addEventListener('resize', initCanvas); initCanvas();
-
-        function draw() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            if (Math.random() > 0.85) {
-                particles.push({
-                    x: Math.random() * canvas.width, 
-                    y: -10, 
-                    r: Math.random() * 2 + 1, 
-                    v: Math.random() * 2 + 1
-                });
-            }
+        let ctx = null, canv = null;
+        function initCanvas(id) { 
+            canv = document.getElementById(id); 
+            ctx = canv.getContext('2d'); 
+            canv.width = window.innerWidth; 
+            canv.height = window.innerHeight; 
+            if(particles.length === 0) render(); 
+        }
+        function render() {
+            if(!ctx) return;
+            ctx.clearRect(0,0,canv.width,canv.height);
+            if(Math.random()>0.9) particles.push({x:Math.random()*canv.width, y:-10, v:Math.random()*2+1});
             ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--text-color');
-            for (let i = particles.length - 1; i >= 0; i--) {
-                let p = particles[i]; p.y += p.v;
-                ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-                if (p.y > canvas.height + 10) particles.splice(i, 1);
-            }
-            requestAnimationFrame(draw);
+            particles.forEach((p,i) => { p.y+=p.v; ctx.beginPath(); ctx.arc(p.x,p.y,2,0,Math.PI*2); ctx.fill(); if(p.y>canv.height) particles.splice(i,1); });
+            requestAnimationFrame(render);
         }
-        draw();
-
-        function openGame(url) { 
-             const modal = document.getElementById('gameModal');
-            document.getElementById('gameFrame').src = url; 
-             modal.style.display = 'flex';
-            setTimeout(() => modal.classList.add('active'), 10);
-        }
-        function closeGame() { 
-             const modal = document.getElementById('gameModal');
-            modal.classList.remove('active');
-            setTimeout(() => { modal.style.display = 'none'; document.getElementById('gameFrame').src = ''; }, 300);
-        }
-        function toggleFS() { if (!document.fullscreenElement) document.getElementById('gameFrame').requestFullscreen(); else document.exitFullscreen(); }
-
-        async function askGemini() {
-            const input = document.getElementById('user-input');
-            const output = document.getElementById('chat-output');
-            const msg = input.value.trim();
-            if(!msg || !API_KEY) return;
-
-            output.innerHTML += `<div><b>Tú:</b> ${msg}</div>`;
-            input.value = "";
-            const URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`;
-            const loadingId = "loading-" + Date.now();
-            output.innerHTML += `<div id="${loadingId}" style="opacity:0.5;"><i>Pensando...</i></div>`;
-            output.scrollTop = output.scrollHeight;
-
-            try {
-                const resp = await fetch(URL, {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({ contents: [{ parts: [{ text: msg }] }] })
-                });
-                const data = await resp.json();
-                if (data.error) throw new Error(data.error.message);
-                const text = data.candidates[0].content.parts[0].text;
-                document.getElementById(loadingId).remove();
-                output.innerHTML += `<div style="color:var(--accent-ia); margin-bottom:15px;"><b>Gemini:</b> ${text}</div>`;
-            } catch (e) {
-                if(document.getElementById(loadingId)) document.getElementById(loadingId).remove();
-                output.innerHTML += `<div style="color:#ff4d4d;">Error. Verifica la consola (F12).</div>`;
-                console.error("Error Gemini:", e);
-            }
-            output.scrollTop = output.scrollHeight;
-        }
-        document.getElementById('user-input').addEventListener('keypress', (e) => { if(e.key === 'Enter') askGemini(); });
     </script>
 </body>
-<!-- Google Tag Manager (noscript) -->
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TZBXCGZM"
-height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-<!-- End Google Tag Manager (noscript) -->
 </html>
